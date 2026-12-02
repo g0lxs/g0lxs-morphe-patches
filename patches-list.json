@@ -17,7 +17,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "3.73.240",
+              "version": "3.73.244",
               "isExperimental": false,
               "minSdk": null,
               "description": null
