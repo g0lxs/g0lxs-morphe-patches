@@ -1,3 +1,13 @@
+## [1.25.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.24.0...v1.25.0) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* reject non-ARM64 packages with a clear error in Ilqfk updater ([53d7f26](https://github.com/g0lxs/g0lxs-morphe-patches/commit/53d7f2612d8f95918a9d74fbe383e4641286b164))
+
+### ✨ New Features
+
+* skip 32-bit-only Ilqfk releases gracefully and delete the package ([e02158a](https://github.com/g0lxs/g0lxs-morphe-patches/commit/e02158a26dfa49e8ba789c7c7115f608905187ce))
+
 ## [1.24.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.23.0...v1.24.0) (2026-12-02)
 
 ### ✨ New Features
