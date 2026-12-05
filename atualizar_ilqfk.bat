@@ -305,6 +305,10 @@ def has_yearly_pool_load(libapp_data, fn_pos):
     return False
 
 
+class NotArm64Error(Exception):
+    """Raised when the package only contains non-ARM64 (e.g. 32-bit) native libs."""
+
+
 def extract_libapp_bytes(file_path):
     """Extracts bytes of libapp.so from a .so, .apk, .apkm, or .xapk file."""
     if not os.path.exists(file_path):
@@ -349,7 +353,7 @@ def extract_libapp_bytes(file_path):
                 other_abis.add(m.group(1))
 
     if other_abis:
-        raise ValueError(
+        raise NotArm64Error(
             f"O pacote {os.path.basename(file_path)} não é ARM64 (contém apenas: {', '.join(sorted(other_abis))}). "
             f"O patch exige a variante arm64-v8a. Baixe o .apkm/.xapk arm64 (ex: APKMirror) para Downloads "
             f"e execute novamente."
@@ -708,7 +712,19 @@ def main():
 
     # ── 2. Extract signatures ──
     print(f"\n[2/6] Extraindo assinaturas do ARM64...")
-    libapp_data, _ = extract_libapp_bytes(package_path)
+    try:
+        libapp_data, _ = extract_libapp_bytes(package_path)
+    except NotArm64Error as e:
+        print(f"\n[!] {e}")
+        print(f"    A versão {version} só foi publicada na variante de 32 bits (armeabi-v7a).")
+        print(f"    Algumas versões saem só nessa variante: ela será ignorada e nada foi alterado no repositório.")
+        print(f"    Para suportá-la mesmo assim, baixe manualmente o pacote arm64-v8a (ex: APKMirror) para Downloads.")
+        try:
+            os.remove(package_path)
+            print(f"[*] Pacote de 32 bits excluído: {package_path}")
+        except OSError as err:
+            print(f"[!] Não foi possível excluir {package_path}: {err}")
+        return
     is_sub_sig, get_state_sig = extract_signatures(libapp_data)
 
     # ── Inspect / Print Only Mode ──
