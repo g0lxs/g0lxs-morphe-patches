@@ -330,16 +330,30 @@ def extract_libapp_bytes(file_path):
                             print(f"[+] Extraindo libapp.so de {name}...")
                             return sz.read(sname), sname
 
-        # Fallback: scan any APK inside the bundle/zip for arm64 libapp.so
+        # Fallback: scan any APK inside the bundle/zip for arm64 libapp.so only
+        other_abis = set()
         for name in z.namelist():
             if name.endswith(".apk") and "arm64" not in name:
                 split_bytes = z.read(name)
                 with zipfile.ZipFile(io.BytesIO(split_bytes)) as sz:
                     for sname in sz.namelist():
-                        if sname.endswith("lib/arm64-v8a/libapp.so") or sname.endswith("libapp.so"):
+                        if sname.endswith("lib/arm64-v8a/libapp.so"):
                             print(f"[+] Extraindo libapp.so de {name} ({sname})...")
                             return sz.read(sname), sname
+                        m = re.search(r"lib/([^/]+)/libapp\.so$", sname)
+                        if m:
+                            other_abis.add(m.group(1))
+        for name in z.namelist():
+            m = re.search(r"lib/([^/]+)/libapp\.so$", name)
+            if m:
+                other_abis.add(m.group(1))
 
+    if other_abis:
+        raise ValueError(
+            f"O pacote {os.path.basename(file_path)} não é ARM64 (contém apenas: {', '.join(sorted(other_abis))}). "
+            f"O patch exige a variante arm64-v8a. Baixe o .apkm/.xapk arm64 (ex: APKMirror) para Downloads "
+            f"e execute novamente."
+        )
     raise ValueError(f"Não foi possível encontrar lib/arm64-v8a/libapp.so dentro de {file_path}")
 
 
