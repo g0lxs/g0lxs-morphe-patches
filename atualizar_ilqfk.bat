@@ -1,7 +1,7 @@
-@echo off & chcp 65001 >nul & title Atualizador Ilqfk (Finch) & cd /d "%~dp0" & python -x "%~f0" %* & echo. & pause & exit /b
+@echo off & chcp 65001 >nul & title Atualizador Ilqfk & cd /d "%~dp0" & python -x "%~f0" %* & echo. & pause & exit /b
 #!/usr/bin/env python3
 """
-Automated all-in-one workflow to update the Ilqfk (Finch) patch to a new version.
+Automated all-in-one workflow to update the Ilqfk patch to a new version.
 
 This script performs the entire update in one shot:
   1. Checks APKPure for the latest version and downloads it automatically
@@ -217,7 +217,7 @@ def download_from_apkpure(download_url, version, dest_dir=None, package_id="com.
 
 
 def find_local_package(explicit_path=None):
-    """Locate an existing Finch/Ilqfk APK, APKM, or XAPK file. Returns (path, version)."""
+    """Locate an existing Ilqfk APK, APKM, or XAPK file. Returns (path, version)."""
     if explicit_path:
         if not os.path.isfile(explicit_path):
             die(f"Arquivo não encontrado: {explicit_path}")
@@ -600,13 +600,13 @@ def git_commit_and_push(version, push=True):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Atualiza o patch Ilqfk (Finch) para uma nova versão.",
+        description="Atualiza o patch Ilqfk para uma nova versão.",
     )
     parser.add_argument(
         "package_file",
         nargs="?",
         default=None,
-        help="Caminho para o APK/APKM/XAPK do Finch (baixa do APKPure ou auto-detecta em ~/Downloads se omitido)",
+        help="Caminho para o APK/APKM/XAPK do Ilqfk (baixa do APKPure ou auto-detecta em ~/Downloads se omitido)",
     )
     parser.add_argument(
         "--print-only",
@@ -636,7 +636,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 60)
-    print("  Ilqfk (Finch) - Patch Updater")
+    print("  Ilqfk - Patch Updater")
     print("=" * 60)
 
     if not args.print_only and not args.no_commit:
