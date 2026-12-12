@@ -5,7 +5,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.rawResourcePatch
 
-private val ILQFK_VERSIONS = listOf("3.73.244")
+private val ILQFK_VERSIONS = listOf("3.73.248")
 
 private class VersionSignatures(
     val version: String,
@@ -14,9 +14,9 @@ private class VersionSignatures(
 )
 
 private val versionSignatures = listOf(
-    // Ilqfk 3.73.244 (lib/arm64-v8a/libapp.so)
+    // Ilqfk 3.73.248 (lib/arm64-v8a/libapp.so)
     VersionSignatures(
-        version = "3.73.244",
+        version = "3.73.248",
         isUserSubscribedSig = byteArrayOf(
             0xfd.toByte(), 0x79.toByte(), 0xbf.toByte(), 0xa9.toByte(),
             0xfd.toByte(), 0x03.toByte(), 0x0f.toByte(), 0xaa.toByte(),
@@ -28,11 +28,11 @@ private val versionSignatures = listOf(
             0x00.toByte(), 0x30.toByte(), 0x5c.toByte(), 0xf9.toByte(),
             0x50.toByte(), 0x4b.toByte(), 0x40.toByte(), 0xf9.toByte(),
             0x1f.toByte(), 0x00.toByte(), 0x10.toByte(), 0x6b.toByte(),
-            0x61.toByte(), 0x00.toByte(), 0x00.toByte(), 0x54.toByte(),
-            0x62.toByte(), 0xa7.toByte(), 0x56.toByte(), 0xf9.toByte(),
-            0x1e.toByte(), 0xed.toByte(), 0x70.toByte(), 0x94.toByte(),
-            0x70.toByte(), 0x9f.toByte(), 0x6a.toByte(), 0xf9.toByte(),
-            0xe0.toByte(), 0xc1.toByte(), 0x00.toByte(), 0xa9.toByte(),
+            0x81.toByte(), 0x00.toByte(), 0x00.toByte(), 0x54.toByte(),
+            0x62.toByte(), 0x23.toByte(), 0x40.toByte(), 0x91.toByte(),
+            0x42.toByte(), 0x60.toByte(), 0x41.toByte(), 0xf9.toByte(),
+            0x89.toByte(), 0x08.toByte(), 0x67.toByte(), 0x94.toByte(),
+            0x70.toByte(), 0x2b.toByte(), 0x40.toByte(), 0x91.toByte(),
         ),
         getStateSig = byteArrayOf(
             0xfd.toByte(), 0x79.toByte(), 0xbf.toByte(), 0xa9.toByte(),
@@ -41,11 +41,11 @@ private val versionSignatures = listOf(
             0x50.toByte(), 0x27.toByte(), 0x40.toByte(), 0xf9.toByte(),
             0xff.toByte(), 0x01.toByte(), 0x10.toByte(), 0xeb.toByte(),
             0x89.toByte(), 0x04.toByte(), 0x00.toByte(), 0x54.toByte(),
-            0x1d.toByte(), 0x33.toByte(), 0xfb.toByte(), 0x97.toByte(),
+            0xcf.toByte(), 0x55.toByte(), 0xef.toByte(), 0x97.toByte(),
             0x01.toByte(), 0xf0.toByte(), 0x5f.toByte(), 0xf8.toByte(),
             0x21.toByte(), 0x7c.toByte(), 0x4c.toByte(), 0xd3.toByte(),
-            0x70.toByte(), 0xa7.toByte(), 0x41.toByte(), 0x91.toByte(),
-            0x10.toByte(), 0x8e.toByte(), 0x45.toByte(), 0xf9.toByte(),
+            0x70.toByte(), 0xbb.toByte(), 0x41.toByte(), 0x91.toByte(),
+            0x10.toByte(), 0xf2.toByte(), 0x46.toByte(), 0xf9.toByte(),
         ),
     ),
 )
