@@ -1,3 +1,9 @@
+## [1.26.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.25.0...v1.26.0) (2026-12-12)
+
+### ✨ New Features
+
+* support Ilqfk 3.73.248 ([41c6cb9](https://github.com/g0lxs/g0lxs-morphe-patches/commit/41c6cb9f174274089a37923ee8a3c0ea26e029b2))
+
 ## [1.25.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.24.0...v1.25.0) (2026-12-05)
 
 ### 🐛 Bug Fixes
