@@ -5,7 +5,7 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.rawResourcePatch
 
-private val ILQFK_VERSIONS = listOf("3.73.248")
+private val ILQFK_VERSIONS = listOf("3.73.251")
 
 private class VersionSignatures(
     val version: String,
@@ -14,24 +14,24 @@ private class VersionSignatures(
 )
 
 private val versionSignatures = listOf(
-    // Ilqfk 3.73.248 (lib/arm64-v8a/libapp.so)
+    // Ilqfk 3.73.251 (lib/arm64-v8a/libapp.so)
     VersionSignatures(
-        version = "3.73.248",
+        version = "3.73.251",
         isUserSubscribedSig = byteArrayOf(
             0xfd.toByte(), 0x79.toByte(), 0xbf.toByte(), 0xa9.toByte(),
             0xfd.toByte(), 0x03.toByte(), 0x0f.toByte(), 0xaa.toByte(),
             0xef.toByte(), 0x81.toByte(), 0x00.toByte(), 0xd1.toByte(),
             0x50.toByte(), 0x27.toByte(), 0x40.toByte(), 0xf9.toByte(),
             0xff.toByte(), 0x01.toByte(), 0x10.toByte(), 0xeb.toByte(),
-            0x49.toByte(), 0x0a.toByte(), 0x00.toByte(), 0x54.toByte(),
+            0x89.toByte(), 0x0a.toByte(), 0x00.toByte(), 0x54.toByte(),
             0x40.toByte(), 0x3f.toByte(), 0x40.toByte(), 0xf9.toByte(),
-            0x00.toByte(), 0x30.toByte(), 0x5c.toByte(), 0xf9.toByte(),
+            0x00.toByte(), 0x38.toByte(), 0x47.toByte(), 0xf9.toByte(),
             0x50.toByte(), 0x4b.toByte(), 0x40.toByte(), 0xf9.toByte(),
             0x1f.toByte(), 0x00.toByte(), 0x10.toByte(), 0x6b.toByte(),
             0x81.toByte(), 0x00.toByte(), 0x00.toByte(), 0x54.toByte(),
             0x62.toByte(), 0x23.toByte(), 0x40.toByte(), 0x91.toByte(),
-            0x42.toByte(), 0x60.toByte(), 0x41.toByte(), 0xf9.toByte(),
-            0x89.toByte(), 0x08.toByte(), 0x67.toByte(), 0x94.toByte(),
+            0x42.toByte(), 0xa0.toByte(), 0x41.toByte(), 0xf9.toByte(),
+            0x4f.toByte(), 0x49.toByte(), 0x6a.toByte(), 0x94.toByte(),
             0x70.toByte(), 0x2b.toByte(), 0x40.toByte(), 0x91.toByte(),
         ),
         getStateSig = byteArrayOf(
@@ -40,12 +40,12 @@ private val versionSignatures = listOf(
             0xef.toByte(), 0x61.toByte(), 0x00.toByte(), 0xd1.toByte(),
             0x50.toByte(), 0x27.toByte(), 0x40.toByte(), 0xf9.toByte(),
             0xff.toByte(), 0x01.toByte(), 0x10.toByte(), 0xeb.toByte(),
-            0x89.toByte(), 0x04.toByte(), 0x00.toByte(), 0x54.toByte(),
-            0xcf.toByte(), 0x55.toByte(), 0xef.toByte(), 0x97.toByte(),
+            0xa9.toByte(), 0x04.toByte(), 0x00.toByte(), 0x54.toByte(),
+            0xb4.toByte(), 0x88.toByte(), 0xef.toByte(), 0x97.toByte(),
             0x01.toByte(), 0xf0.toByte(), 0x5f.toByte(), 0xf8.toByte(),
             0x21.toByte(), 0x7c.toByte(), 0x4c.toByte(), 0xd3.toByte(),
             0x70.toByte(), 0xbb.toByte(), 0x41.toByte(), 0x91.toByte(),
-            0x10.toByte(), 0xf2.toByte(), 0x46.toByte(), 0xf9.toByte(),
+            0x10.toByte(), 0x32.toByte(), 0x47.toByte(), 0xf9.toByte(),
         ),
     ),
 )
