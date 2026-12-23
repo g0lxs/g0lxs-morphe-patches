@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-12T16:20:55",
-  "description": "## [1.26.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.25.0...v1.26.0) (2026-12-12)\n\n### ✨ New Features\n\n* support Ilqfk 3.73.248 ([41c6cb9](https://github.com/g0lxs/g0lxs-morphe-patches/commit/41c6cb9f174274089a37923ee8a3c0ea26e029b2))",
-  "download_url": "https://github.com/g0lxs/g0lxs-morphe-patches/releases/download/v1.26.0/patches-1.26.0.mpp",
+  "created_at": "2026-12-23T01:05:25",
+  "description": "## [1.27.0](https://github.com/g0lxs/g0lxs-morphe-patches/compare/v1.26.0...v1.27.0) (2026-12-23)\n\n### ✨ New Features\n\n* support Ilqfk 3.73.251 ([d774707](https://github.com/g0lxs/g0lxs-morphe-patches/commit/d77470702218c354c253d29849d2b2fad047755c))",
+  "download_url": "https://github.com/g0lxs/g0lxs-morphe-patches/releases/download/v1.27.0/patches-1.27.0.mpp",
   "signature_download_url": "",
-  "version": "1.26.0"
+  "version": "1.27.0"
 }
