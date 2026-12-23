@@ -5,7 +5,9 @@ Automated all-in-one workflow to update the Ilqfk patch to a new version.
 
 This script performs the entire update in one shot:
   1. Checks APKPure for the latest version and downloads it automatically
-     (or uses a local .xapk, .apkm, or .apk file in ~/Downloads / explicit path)
+     (or uses a local .xapk, .apkm, or .apk file in ~/Downloads / explicit path).
+     If APKPure only has the 32-bit build, opens APKMirror in the browser and waits
+     for the user to download the arm64 package into ~/Downloads
   2. Extracts ARM64 native signatures from lib/arm64-v8a/libapp.so
   3. Updates UnlockPlusPatch.kt (ILQFK_VERSIONS + versionSignatures)
   4. Updates patches-list.json (targets)
@@ -33,6 +35,7 @@ import zipfile
 import subprocess
 import argparse
 import urllib.request
+import webbrowser
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -52,6 +55,9 @@ LDUR_UBFX = bytes([0x01, 0xf0, 0x5f, 0xf8, 0x21, 0x7c, 0x4c, 0xd3])
 RETURN_TRUE = bytes([0xc0, 0x82, 0x00, 0x91]) + LEAVE_FRAME
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
+
+APKMIRROR_APP_URL = "https://www.apkmirror.com/apk/finch-care-inc/finch-self-care-widget-pet/"
+MANUAL_DOWNLOAD_TIMEOUT = 15 * 60  # seconds
 
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 PATCH_KT = os.path.join(
@@ -216,13 +222,8 @@ def download_from_apkpure(download_url, version, dest_dir=None, package_id="com.
         die(f"Erro durante o download do APKPure: {e}")
 
 
-def find_local_package(explicit_path=None):
-    """Locate an existing Ilqfk APK, APKM, or XAPK file. Returns (path, version)."""
-    if explicit_path:
-        if not os.path.isfile(explicit_path):
-            die(f"Arquivo não encontrado: {explicit_path}")
-        return explicit_path, _version_from_filename(explicit_path)
-
+def list_local_packages():
+    """Lists Ilqfk packages in ~/Downloads and ~/Desktop, newest first."""
     search_dirs = [
         os.path.join(os.path.expanduser("~"), "Downloads"),
         os.path.join(os.path.expanduser("~"), "Desktop"),
@@ -248,6 +249,17 @@ def find_local_package(explicit_path=None):
                     matches.append(p)
 
     matches.sort(key=os.path.getmtime, reverse=True)
+    return matches
+
+
+def find_local_package(explicit_path=None):
+    """Locate an existing Ilqfk APK, APKM, or XAPK file. Returns (path, version)."""
+    if explicit_path:
+        if not os.path.isfile(explicit_path):
+            die(f"Arquivo não encontrado: {explicit_path}")
+        return explicit_path, _version_from_filename(explicit_path)
+
+    matches = list_local_packages()
     if not matches:
         return None, None
 
@@ -255,6 +267,68 @@ def find_local_package(explicit_path=None):
     if len(matches) > 1:
         print(f"[*] Múltiplos pacotes encontrados, usando o mais recente: {os.path.basename(path)}")
     return path, _version_from_filename(path)
+
+
+def wait_for_manual_package(current_ver, allow_same=False, timeout=MANUAL_DOWNLOAD_TIMEOUT, interval=2):
+    """
+    Opens APKMirror in the user's browser and waits for a new, complete ARM64 package
+    to show up in ~/Downloads or ~/Desktop.
+    Returns (path, version, libapp_data), or (None, None, None) on timeout.
+    """
+    def stat_key(path):
+        st = os.stat(path)
+        return st.st_size, st.st_mtime
+
+    seen = {p: stat_key(p) for p in list_local_packages()}
+    pending = {}
+
+    print(f"\n[*] Abrindo o APKMirror no navegador...")
+    print(f"    {APKMIRROR_APP_URL}")
+    print(f"    1. Escolha uma versão mais nova que a {current_ver}, com arm64-v8a.")
+    print(f"    2. Baixe o arquivo para a pasta Downloads. O resto é automático.")
+    print(f"    Aguardando por até {timeout // 60} min (Ctrl+C cancela)...")
+    try:
+        opened = webbrowser.open(APKMIRROR_APP_URL)
+    except webbrowser.Error:
+        opened = False
+    if not opened:
+        print(f"[!] Não consegui abrir o navegador. Abra o link acima manualmente.")
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        time.sleep(interval)
+        for path in list_local_packages():
+            try:
+                key = stat_key(path)
+                if seen.get(path) == key:
+                    continue
+                # Only read the file once its size settled and the zip is complete
+                if pending.get(path) != key:
+                    pending[path] = key
+                    continue
+                if not zipfile.is_zipfile(path):
+                    continue
+                seen[path] = key
+                name = os.path.basename(path)
+                m = re.search(r"(\d+\.\d+\.\d+)", name)
+                if not m:
+                    print(f"[!] {name}: não encontrei a versão no nome do arquivo. Continuo aguardando...")
+                    continue
+                version = m.group(1)
+                newer = parse_version(version) > parse_version(current_ver)
+                if not newer and not (allow_same and version == current_ver):
+                    print(f"[!] {name}: não é mais nova que a {current_ver}. Continuo aguardando...")
+                    continue
+                print(f"[+] Pacote detectado: {name}")
+                libapp_data, _ = extract_libapp_bytes(path)
+                return path, version, libapp_data
+            except (NotArm64Error, ValueError) as e:
+                print(f"[!] {e}")
+                print(f"    Continuo aguardando outro arquivo...")
+            except (OSError, zipfile.BadZipFile):
+                # Still being written or locked by the browser: try again
+                seen.pop(path, None)
+    return None, None, None
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -355,8 +429,7 @@ def extract_libapp_bytes(file_path):
     if other_abis:
         raise NotArm64Error(
             f"O pacote {os.path.basename(file_path)} não é ARM64 (contém apenas: {', '.join(sorted(other_abis))}). "
-            f"O patch exige a variante arm64-v8a. Baixe o .apkm/.xapk arm64 (ex: APKMirror) para Downloads "
-            f"e execute novamente."
+            f"O patch exige a variante arm64-v8a."
         )
     raise ValueError(f"Não foi possível encontrar lib/arm64-v8a/libapp.so dentro de {file_path}")
 
@@ -716,15 +789,22 @@ def main():
         libapp_data, _ = extract_libapp_bytes(package_path)
     except NotArm64Error as e:
         print(f"\n[!] {e}")
-        print(f"    A versão {version} só foi publicada na variante de 32 bits (armeabi-v7a).")
-        print(f"    Algumas versões saem só nessa variante: ela será ignorada e nada foi alterado no repositório.")
-        print(f"    Para suportá-la mesmo assim, baixe manualmente o pacote arm64-v8a (ex: APKMirror) para Downloads.")
         try:
             os.remove(package_path)
-            print(f"[*] Pacote de 32 bits excluído: {package_path}")
+            print(f"[*] Pacote sem arm64 excluído: {package_path}")
         except OSError as err:
             print(f"[!] Não foi possível excluir {package_path}: {err}")
-        return
+
+        libapp_data = None
+        if not args.package_file and not args.no_download:
+            package_path, new_version, libapp_data = wait_for_manual_package(
+                current_ver, allow_same=args.force or args.print_only)
+            version = new_version or version
+        if libapp_data is None:
+            print(f"\n[*] Versão {version} ignorada: nenhum pacote arm64 disponível.")
+            print(f"    Nada foi alterado no repositório.")
+            return
+        print(f"      Atualização: {current_ver} → {version}")
     is_sub_sig, get_state_sig = extract_signatures(libapp_data)
 
     # ── Inspect / Print Only Mode ──
