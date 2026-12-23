@@ -269,9 +269,9 @@ def find_local_package(explicit_path=None):
     return path, _version_from_filename(path)
 
 
-def wait_for_manual_package(current_ver, allow_same=False, timeout=MANUAL_DOWNLOAD_TIMEOUT, interval=2):
+def wait_for_manual_package(current_ver, target_ver, allow_same=False, timeout=MANUAL_DOWNLOAD_TIMEOUT, interval=2):
     """
-    Opens APKMirror in the user's browser and waits for a new, complete ARM64 package
+    Opens target_ver's APKMirror page in the user's browser and waits for a new, complete ARM64 package
     to show up in ~/Downloads or ~/Desktop.
     Returns (path, version, libapp_data), or (None, None, None) on timeout.
     """
@@ -279,16 +279,18 @@ def wait_for_manual_package(current_ver, allow_same=False, timeout=MANUAL_DOWNLO
         st = os.stat(path)
         return st.st_size, st.st_mtime
 
+    page_url = f"{APKMIRROR_APP_URL}finch-self-care-pet-{target_ver.replace('.', '-')}-release/#downloads"
     seen = {p: stat_key(p) for p in list_local_packages()}
     pending = {}
 
     print(f"\n[*] Abrindo o APKMirror no navegador...")
+    print(f"    {page_url}")
+    print(f"    Baixe a {target_ver} (variante universal ou arm64-v8a) para a pasta Downloads. O resto é automático.")
+    print(f"    Se a página não existir, veja todas as versões em:")
     print(f"    {APKMIRROR_APP_URL}")
-    print(f"    1. Escolha uma versão mais nova que a {current_ver}, com arm64-v8a.")
-    print(f"    2. Baixe o arquivo para a pasta Downloads. O resto é automático.")
     print(f"    Aguardando por até {timeout // 60} min (Ctrl+C cancela)...")
     try:
-        opened = webbrowser.open(APKMIRROR_APP_URL)
+        opened = webbrowser.open(page_url)
     except webbrowser.Error:
         opened = False
     if not opened:
@@ -798,7 +800,7 @@ def main():
         libapp_data = None
         if not args.package_file and not args.no_download:
             package_path, new_version, libapp_data = wait_for_manual_package(
-                current_ver, allow_same=args.force or args.print_only)
+                current_ver, version, allow_same=args.force or args.print_only)
             version = new_version or version
         if libapp_data is None:
             print(f"\n[*] Versão {version} ignorada: nenhum pacote arm64 disponível.")
